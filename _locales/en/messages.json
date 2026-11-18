@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Local API Studio",
+    "description": "Extension name"
+  },
+  "extensionDescription": {
+    "message": "Local-only API debugging and testing with REST/HTTP requests, collections, environments, dynamic scripts, and no sign-in.",
+    "description": "Short extension description"
+  }
+}

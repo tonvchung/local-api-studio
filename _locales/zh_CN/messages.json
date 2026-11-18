@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Local API Studio",
+    "description": "扩展名称"
+  },
+  "extensionDescription": {
+    "message": "纯本地 API 调试与接口测试工具，支持 REST/HTTP 请求、集合、环境变量和动态脚本，无需登录。",
+    "description": "扩展简短描述"
+  }
+}

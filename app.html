@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local API Studio 是一个完全离线、无需登录的本地 API 调试工作台。">
+  <title>Local API Studio · 本地 API 调试</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Z"/><path d="M7 12h14"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3h1Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-collection" viewBox="0 0 24 24"><path d="M3 7h7l2-3h9v16H3V7Z"/><path d="M3 9h18"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2-.7-.6-1.4.9-1.9-2.1-2.1-1.9.9-1.4-.6-.7-2h-3l-.7 2-1.4.6-1.9-.9-2.1 2.1.9 1.9-.6 1.4-2 .7v3l2 .7.6 1.4-.9 1.9 2.1 2.1 1.9-.9 1.4.6.7 2h3l.7-2 1.4-.6 1.9.9 2.1-2.1-.9-1.9.6-1.4 1.3-.5Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg><use href="#i-code"/></svg></span>
+        <span>Local API Studio</span>
+      </div>
+      <div class="local-badge"><svg><use href="#i-shield"/></svg>数据仅存于此设备</div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <button class="button button-primary new-request" id="new-request-button">
+          <svg><use href="#i-plus"/></svg>新建请求
+          <kbd>Ctrl N</kbd>
+        </button>
+
+        <div class="sidebar-tabs" role="tablist" aria-label="本地数据">
+          <button class="sidebar-tab active" data-sidebar-tab="collections" role="tab" aria-selected="true">
+            <svg><use href="#i-collection"/></svg>集合
+          </button>
+          <button class="sidebar-tab" data-sidebar-tab="history" role="tab" aria-selected="false">
+            <svg><use href="#i-history"/></svg>历史
+          </button>
+        </div>
+
+        <label class="search-box">
+          <svg><use href="#i-search"/></svg>
+          <input id="sidebar-search" type="search" placeholder="筛选请求" aria-label="筛选请求">
+        </label>
+
+        <div class="sidebar-content" id="collections-panel">
+          <div class="section-heading">
+            <span>我的集合</span>
+            <button class="icon-button small" id="add-collection-button" title="新建集合" aria-label="新建集合"><svg><use href="#i-plus"/></svg></button>
+          </div>
+          <div id="collections-list" class="collections-list"></div>
+        </div>
+
+        <div class="sidebar-content hidden" id="history-panel">
+          <div class="section-heading">
+            <span>最近请求</span>
+            <button class="text-button" id="clear-history-button">清空</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="icon-button" id="import-button" title="导入本地数据" aria-label="导入本地数据"><svg><use href="#i-upload"/></svg></button>
+          <button class="icon-button" id="export-button" title="导出本地数据" aria-label="导出本地数据"><svg><use href="#i-download"/></svg></button>
+          <span>本地工作区</span>
+          <span class="storage-dot" title="本地存储已启用"></span>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <div class="environment-bar">
+          <div class="request-identity">
+            <span class="eyebrow">当前请求</span>
+            <input id="request-name" class="request-name" value="未命名请求" aria-label="请求名称">
+            <span id="dirty-indicator" class="dirty-indicator hidden" title="有未保存的修改"></span>
+          </div>
+          <div class="environment-actions">
+            <svg class="environment-icon"><use href="#i-globe"/></svg>
+            <select id="environment-select" aria-label="当前环境"><option value="">无环境</option></select>
+            <button class="icon-button" id="manage-environments-button" title="管理环境变量" aria-label="管理环境变量"><svg><use href="#i-settings"/></svg></button>
+            <span class="toolbar-divider"></span>
+            <button class="button button-secondary" id="save-request-button"><svg><use href="#i-save"/></svg>保存 <kbd>Ctrl S</kbd></button>
+          </div>
+        </div>
+
+        <section class="request-section" aria-label="请求编辑器">
+          <div class="request-line">
+            <select id="method-select" class="method-select" aria-label="请求方法">
+              <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+            </select>
+            <div class="url-field">
+              <input id="url-input" type="text" placeholder="输入请求 URL，例如 https://api.example.com/users" spellcheck="false" aria-label="请求 URL">
+            </div>
+            <button class="button button-send" id="send-button"><svg><use href="#i-send"/></svg><span>发送</span><kbd>Ctrl ↵</kbd></button>
+            <button class="button button-cancel hidden" id="cancel-button">取消</button>
+          </div>
+
+          <div class="request-tabs" role="tablist" aria-label="请求配置">
+            <button class="request-tab active" data-request-tab="params" role="tab" aria-selected="true">Query 参数 <span id="params-count" class="tab-count hidden"></span></button>
+            <button class="request-tab" data-request-tab="headers" role="tab" aria-selected="false">请求头 <span id="headers-count" class="tab-count hidden"></span></button>
+            <button class="request-tab" data-request-tab="body" role="tab" aria-selected="false">请求体</button>
+            <button class="request-tab" data-request-tab="auth" role="tab" aria-selected="false">认证</button>
+            <button class="request-tab" data-request-tab="pre-script" role="tab" aria-selected="false">请求前脚本 <span id="pre-script-count" class="tab-count hidden">1</span></button>
+            <button class="request-tab" data-request-tab="post-script" role="tab" aria-selected="false">响应后脚本 <span id="post-script-count" class="tab-count hidden">1</span></button>
+          </div>
+
+          <div class="request-editor">
+            <section id="params-editor" class="editor-panel" aria-label="Query 参数">
+              <div class="editor-heading"><div><h2>Query 参数</h2><p>参数将自动附加到请求 URL</p></div><button class="text-button add-row" data-target="params"><svg><use href="#i-plus"/></svg>添加参数</button></div>
+              <div class="key-value-table" id="params-table"></div>
+            </section>
+
+            <section id="headers-editor" class="editor-panel hidden" aria-label="请求头">
+              <div class="editor-heading"><div><h2>请求头</h2><p>自定义本次请求携带的 HTTP Header</p></div><button class="text-button add-row" data-target="headers"><svg><use href="#i-plus"/></svg>添加请求头</button></div>
+              <div class="key-value-table" id="headers-table"></div>
+            </section>
+
+            <section id="body-editor" class="editor-panel hidden" aria-label="请求体">
+              <div class="body-type-bar">
+                <label><input type="radio" name="body-type" value="none"> none</label>
+                <label><input type="radio" name="body-type" value="json" checked> JSON</label>
+                <label><input type="radio" name="body-type" value="text"> Text</label>
+                <label><input type="radio" name="body-type" value="form-data"> form-data</label>
+                <label><input type="radio" name="body-type" value="x-www-form-urlencoded"> x-www-form-urlencoded</label>
+                <button class="text-button hidden" id="beautify-body-button">格式化 JSON</button>
+              </div>
+              <div id="raw-body-container" class="raw-body-container">
+                <textarea id="body-input" spellcheck="false" placeholder="{\n  &quot;key&quot;: &quot;value&quot;\n}" aria-label="原始请求体"></textarea>
+                <div class="editor-status"><span id="body-language-label">JSON</span><span>支持 {{variable}} 环境变量</span></div>
+              </div>
+              <div id="form-body-container" class="hidden">
+                <div class="editor-heading compact"><div><p>表单字段</p></div><button class="text-button add-row" data-target="bodyForm"><svg><use href="#i-plus"/></svg>添加字段</button></div>
+                <div class="key-value-table" id="body-form-table"></div>
+              </div>
+              <div id="no-body-container" class="empty-inline hidden">此请求不包含请求体</div>
+            </section>
+
+            <section id="auth-editor" class="editor-panel hidden" aria-label="认证配置">
+              <div class="auth-layout">
+                <div class="auth-type-column">
+                  <label for="auth-type">认证类型</label>
+                  <select id="auth-type">
+                    <option value="none">无认证</option>
+                    <option value="bearer">Bearer Token</option>
+                    <option value="basic">Basic Auth</option>
+                    <option value="apikey">API Key</option>
+                  </select>
+                  <p>认证信息仅保存在本机，并只随你主动发送的请求提交。</p>
+                </div>
+                <div id="auth-fields" class="auth-fields"></div>
+              </div>
+            </section>
+
+            <section id="pre-script-editor" class="editor-panel script-editor hidden" aria-label="请求前脚本">
+              <div class="editor-heading"><div><h2>请求前脚本</h2><p>发送前更新环境变量、URL、请求头或请求体</p></div><span class="script-runtime">本地沙箱 · 最长 8 秒</span></div>
+              <textarea id="pre-script-input" spellcheck="false" aria-label="请求前 JavaScript 脚本" placeholder="// 支持 async/await、Web Crypto、TextEncoder&#10;const timestamp = Date.now().toString();&#10;api.environment.set('timestamp', timestamp);&#10;api.request.setHeader('X-Timestamp', timestamp);"></textarea>
+              <div class="editor-status"><span>api.request · api.environment · console.log</span><span>脚本仅在点击发送时执行</span></div>
+            </section>
+
+            <section id="post-script-editor" class="editor-panel script-editor hidden" aria-label="响应后脚本">
+              <div class="editor-heading"><div><h2>响应后脚本</h2><p>接收响应后解密或转换响应展示内容</p></div><span class="script-runtime">本地沙箱 · 最长 8 秒</span></div>
+              <textarea id="post-script-input" spellcheck="false" aria-label="响应后 JavaScript 脚本" placeholder="// 使用 api.response.body 获取响应文本&#10;// 解密完成后调用：&#10;// api.response.setBody(decryptedText);&#10;// 也可以写入 api.environment.set('key', value);"></textarea>
+              <div class="editor-status"><span>api.response · api.environment · console.log</span><span>处理后的响应会随历史缓存</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="response-section" aria-label="响应查看器">
+          <div class="response-header">
+            <div class="response-title"><h2>响应</h2><span id="response-status" class="status-badge neutral">尚未发送</span></div>
+            <div class="response-metrics"><span>耗时 <strong id="response-time">—</strong></span><span>大小 <strong id="response-size">—</strong></span></div>
+            <div class="response-actions">
+              <button class="icon-button response-copy-button" id="copy-response-button" title="复制响应体" aria-label="复制响应体" disabled><svg><use href="#i-copy"/></svg><span id="copy-response-label">复制响应体</span></button>
+              <button class="icon-button" id="download-response-button" title="下载响应" aria-label="下载响应" disabled><svg><use href="#i-download"/></svg></button>
+            </div>
+          </div>
+          <div class="response-tabs-row">
+            <div class="response-tabs" role="tablist" aria-label="响应内容">
+              <button class="response-tab active" data-response-tab="body" role="tab" aria-selected="true">响应体</button>
+              <button class="response-tab" data-response-tab="original-body" role="tab" aria-selected="false">原始响应体</button>
+              <button class="response-tab" data-response-tab="headers" role="tab" aria-selected="false">响应头 <span id="response-headers-count" class="tab-count hidden"></span></button>
+              <button class="response-tab" data-response-tab="request-headers" role="tab" aria-selected="false">请求头 <span id="request-headers-count" class="tab-count hidden"></span></button>
+              <button class="response-tab" data-response-tab="request-body" role="tab" aria-selected="false">实际请求体</button>
+            </div>
+            <div class="response-view-options" id="response-view-options">
+              <button class="view-option active" data-view="pretty">美化</button>
+              <button class="view-option" data-view="raw">原始</button>
+              <button class="view-option hidden" id="preview-response-button" data-view="preview">预览</button>
+            </div>
+          </div>
+          <div class="response-content">
+            <div id="response-empty" class="response-empty">
+              <span class="empty-illustration"><svg><use href="#i-send"/></svg></span>
+              <h3>准备好探索 API 了吗？</h3>
+              <p>输入地址并点击发送，响应会显示在这里</p>
+              <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> 快速发送</span>
+            </div>
+            <div id="response-loading" class="response-loading hidden"><span class="spinner"></span><strong>正在等待响应…</strong><span>你可以随时取消本次请求</span></div>
+            <pre id="response-body" class="response-code hidden" tabindex="0"></pre>
+            <div id="response-preview" class="response-preview hidden"></div>
+            <div id="response-headers" class="response-headers hidden"></div>
+            <div id="response-request-headers" class="response-headers hidden"></div>
+            <div id="response-error" class="response-error hidden"><strong>请求失败</strong><p id="response-error-message"></p></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="save-dialog" class="modal">
+    <form method="dialog" id="save-form">
+      <div class="modal-header"><div><span class="eyebrow">保存到本地</span><h2>保存请求</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body">
+        <label class="field-label">请求名称<input id="save-request-name" required maxlength="100" autocomplete="off"></label>
+        <label class="field-label">目标集合<select id="save-collection-select"></select></label>
+        <p class="modal-note"><svg><use href="#i-shield"/></svg>请求配置仅保存到当前设备的扩展本地存储。</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="button button-secondary close-dialog">取消</button><button type="submit" class="button button-primary">保存请求</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="collection-dialog" class="modal modal-small">
+    <form method="dialog" id="collection-form">
+      <div class="modal-header"><h2>新建集合</h2><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body"><label class="field-label">集合名称<input id="collection-name-input" required maxlength="80" placeholder="例如：用户服务" autocomplete="off"></label></div>
+      <div class="modal-footer"><button type="button" class="button button-secondary close-dialog">取消</button><button type="submit" class="button button-primary">创建集合</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="environment-dialog" class="modal modal-wide">
+    <div class="modal-header"><div><span class="eyebrow">环境变量</span><h2>管理环境</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div class="environment-modal-body">
+      <div class="environment-list-column">
+        <button class="button button-secondary" id="add-environment-button"><svg><use href="#i-plus"/></svg>新建环境</button>
+        <div id="environment-list" class="environment-list"></div>
+      </div>
+      <div class="environment-editor-column">
+        <div id="environment-editor-empty" class="empty-inline">选择或新建一个环境</div>
+        <div id="environment-editor" class="hidden">
+          <label class="field-label">环境名称<input id="environment-name-input" maxlength="80" autocomplete="off"></label>
+          <div class="editor-heading compact"><div><p>变量</p><span class="field-hint">在请求中使用 {{key}} 引用</span></div><button class="text-button" id="add-environment-variable"><svg><use href="#i-plus"/></svg>添加变量</button></div>
+          <div class="key-value-table" id="environment-variables-table"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><span class="modal-footer-note">变量修改会自动保存在本机</span><button type="button" class="button button-primary close-dialog">完成</button></div>
+  </dialog>
+
+  <iframe id="script-sandbox" class="script-sandbox" src="sandbox.html" sandbox="allow-scripts" title="本地动态脚本沙箱"></iframe>
+  <input type="file" id="import-file-input" accept=".json,application/json" class="hidden">
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
