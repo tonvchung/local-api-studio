@@ -5,9 +5,12 @@
 
   **纯本地、无需登录的 API 调试与接口测试工具**
 
-  一款基于 Manifest V3 的 Microsoft Edge 扩展，支持 REST/HTTP 请求、集合、环境变量和动态脚本。
+  一款基于 Manifest V3 的浏览器扩展，支持 REST/HTTP 请求、集合、环境变量和动态脚本。
 
   <p>
+    <a href="https://chromewebstore.google.com/detail/local-api-studio/ljpcleiifdjhgiojmfcamfmehjnmnmjc">
+      <img src="https://img.shields.io/badge/Chrome_Web_Store-扩展商店-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Web Store">
+    </a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/local-api-studio/mjbkjnidkalfpkmahkbnmlcddomehkan">
       <img src="https://img.shields.io/badge/Microsoft_Edge-扩展商店-0078D7?logo=microsoftedge&logoColor=white" alt="Microsoft Edge 扩展商店">
     </a>
@@ -45,9 +48,12 @@
 
 ## 安装
 
-### 方式一：从 Microsoft Edge 扩展商店安装（推荐）
+### 方式一：从扩展商店安装（推荐）
 
-打开 [Local API Studio - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/local-api-studio/mjbkjnidkalfpkmahkbnmlcddomehkan)，点击 **获取**，然后点击浏览器工具栏中的扩展图标即可使用。
+- **Google Chrome**：打开 [Local API Studio - Chrome Web Store](https://chromewebstore.google.com/detail/local-api-studio/ljpcleiifdjhgiojmfcamfmehjnmnmjc)，点击 **添加至 Chrome**。
+- **Microsoft Edge**：打开 [Local API Studio - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/local-api-studio/mjbkjnidkalfpkmahkbnmlcddomehkan)，点击 **获取**。
+
+安装完成后，点击浏览器工具栏中的扩展图标即可使用。
 
 ### 方式二：从源代码安装
 
@@ -55,7 +61,7 @@
 git clone https://github.com/tonvchung/local-api-studio.git
 ```
 
-1. 在 Edge 中打开 `edge://extensions/`。
+1. 在 Edge 或 Chrome 中打开扩展管理页（`edge://extensions/` 或 `chrome://extensions/`）。
 2. 开启左侧的 **开发人员模式**。
 3. 点击 **加载解压缩的扩展**。
 4. 选择克隆下来的 `local-api-studio` 目录，即包含 `manifest.json` 的这一层。
@@ -206,7 +212,7 @@ local-api-studio/
 
 1. Fork 本仓库并创建功能分支。
 2. 保持项目零运行时依赖和无需构建的特点，除非有充分理由引入工具链。
-3. 在 Edge 的开发者模式中实际验证请求、存储和脚本相关改动。
+3. 在 Chrome 或 Edge 的开发者模式中实际验证请求、存储和脚本相关改动。
 4. 不要提交真实 Token、密码、接口地址中的敏感参数或个人工作区备份。
 5. 清楚说明改动内容、验证步骤及可能影响的权限或隐私行为。
 
