@@ -34,7 +34,7 @@
 | 模块 | 功能 |
 | --- | --- |
 | HTTP 请求 | GET、POST、PUT、PATCH、DELETE、HEAD、OPTIONS；Query 参数和自定义请求头 |
-| 请求体 | JSON、Text、form-data、x-www-form-urlencoded；JSON 格式化 |
+| 请求体 | JSON、Text、form-data、x-www-form-urlencoded；JSON 格式化与单行压缩 |
 | 身份认证 | Bearer Token、Basic Auth、API Key（Header 或 Query） |
 | 集合管理 | 新建集合、保存请求、搜索筛选、跨集合保存、删除管理 |
 | 环境变量 | 多环境切换，在 URL、参数、请求头、请求体和认证信息中使用 `{{variable}}` |
@@ -160,7 +160,7 @@ console.log('HTTP 状态码：', api.response.status);
 
 ## 导入与导出
 
-- 点击侧栏底部的 **导出** 按钮，可将集合和环境导出为 JSON 文件；历史记录不包含在导出文件中。
+- 点击侧栏底部的 **导出** 按钮，可勾选一个或多个集合，将所选集合和全部环境导出为 JSON 文件；历史记录不包含在导出文件中。
 - 点击 **导入** 按钮，可导入本工具的备份文件、Postman Collection v2.x 或 Postman Environment。
 - 单个导入文件最大为 10 MB。
 - Postman 导入主要迁移常见请求字段；Postman 脚本等高级能力不会自动迁移。

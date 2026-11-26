@@ -138,7 +138,10 @@
                 <label><input type="radio" name="body-type" value="text"> Text</label>
                 <label><input type="radio" name="body-type" value="form-data"> form-data</label>
                 <label><input type="radio" name="body-type" value="x-www-form-urlencoded"> x-www-form-urlencoded</label>
-                <button class="text-button hidden" id="beautify-body-button">格式化 JSON</button>
+                <div class="body-json-actions">
+                  <button class="text-button hidden" id="beautify-body-button">格式化 JSON</button>
+                  <button class="text-button hidden" id="compact-body-button">报文压缩</button>
+                </div>
               </div>
               <div id="raw-body-container" class="raw-body-container">
                 <textarea id="body-input" spellcheck="false" placeholder="{\n  &quot;key&quot;: &quot;value&quot;\n}" aria-label="原始请求体"></textarea>
@@ -180,6 +183,8 @@
             </section>
           </div>
         </section>
+
+        <div id="request-response-splitter" class="request-response-splitter" role="separator" aria-label="调整请求编辑区与响应区高度" aria-orientation="horizontal" title="拖动调整上下区域高度"></div>
 
         <section class="response-section" aria-label="响应查看器">
           <div class="response-header">
@@ -240,6 +245,18 @@
       <div class="modal-header"><h2>新建集合</h2><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
       <div class="modal-body"><label class="field-label">集合名称<input id="collection-name-input" required maxlength="80" placeholder="例如：用户服务" autocomplete="off"></label></div>
       <div class="modal-footer"><button type="button" class="button button-secondary close-dialog">取消</button><button type="submit" class="button button-primary">创建集合</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="export-dialog" class="modal modal-small">
+    <form method="dialog" id="export-form">
+      <div class="modal-header"><div><span class="eyebrow">本地数据备份</span><h2>导出集合</h2></div><button type="button" class="icon-button close-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body">
+        <p class="modal-note"><svg><use href="#i-shield"/></svg>选择一个或多个集合，全部环境变量将一并导出。</p>
+        <label class="export-select-all"><input type="checkbox" id="export-select-all" checked>全选集合</label>
+        <div id="export-collections-list" class="export-collections-list"></div>
+      </div>
+      <div class="modal-footer"><span class="modal-footer-note" id="export-selection-count"></span><button type="button" class="button button-secondary close-dialog">取消</button><button type="submit" class="button button-primary" id="confirm-export-button">导出所选</button></div>
     </form>
   </dialog>
 

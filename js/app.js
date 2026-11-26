@@ -110,6 +110,7 @@ function renderBodyEditor() {
   $('form-body-container').classList.toggle('hidden', !['form-data', 'x-www-form-urlencoded'].includes(type));
   $('no-body-container').classList.toggle('hidden', type !== 'none');
   $('beautify-body-button').classList.toggle('hidden', type !== 'json');
+  $('compact-body-button').classList.toggle('hidden', type !== 'json');
   $('body-language-label').textContent = type === 'json' ? 'JSON' : 'Plain Text';
 }
 
@@ -582,16 +583,93 @@ async function addHistory(editorSnapshot, sentSnapshot, { status, duration, resp
   });
 }
 
-function exportWorkspace() {
+function openExportDialog() {
+  const container = $('export-collections-list');
+  container.replaceChildren();
+  workspace.collections.forEach((collection) => {
+    const label = element('label', 'export-collection-item');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = collection.id;
+    checkbox.checked = true;
+    checkbox.setAttribute('aria-label', `导出集合 ${collection.name}`);
+    checkbox.addEventListener('change', updateExportSelection);
+    const name = element('span', 'export-collection-name', collection.name);
+    name.title = collection.name;
+    label.append(checkbox, name, element('span', 'export-collection-count', `${collection.requests.length} 个请求`));
+    container.append(label);
+  });
+  updateExportSelection();
+  $('export-dialog').showModal();
+}
+
+function selectedExportIds() {
+  return [...$('export-collections-list').querySelectorAll('input:checked')].map((input) => input.value);
+}
+
+function updateExportSelection() {
+  const checkboxes = [...$('export-collections-list').querySelectorAll('input[type="checkbox"]')];
+  const selectedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+  $('export-select-all').checked = selectedCount === checkboxes.length;
+  $('export-select-all').indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+  $('export-selection-count').textContent = `已选择 ${selectedCount} / ${checkboxes.length} 个集合`;
+  $('confirm-export-button').disabled = selectedCount === 0;
+}
+
+function exportWorkspace(event) {
+  event.preventDefault();
+  const selectedIds = new Set(selectedExportIds());
+  if (selectedIds.size === 0) return;
   const data = serializable({
     version: 1,
     exportedAt: new Date().toISOString(),
-    collections: workspace.collections,
+    collections: workspace.collections.filter((collection) => selectedIds.has(collection.id)),
     environments: workspace.environments
   });
   const date = new Date().toISOString().slice(0, 10);
   downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `local-api-studio-${date}.json`);
-  toast('集合与环境已导出');
+  $('export-dialog').close();
+  toast(`已导出 ${selectedIds.size} 个集合与全部环境`);
+}
+
+function bindRequestResponseSplitter() {
+  const section = document.querySelector('.request-section');
+  const splitter = $('request-response-splitter');
+  let startY = 0;
+  let startHeight = 0;
+
+  const resize = (height) => {
+    const minRequestHeight = parseFloat(getComputedStyle(section).minHeight);
+    const minResponseHeight = parseFloat(getComputedStyle(document.querySelector('.response-section')).minHeight);
+    const available = document.querySelector('.workspace').clientHeight
+      - document.querySelector('.environment-bar').offsetHeight
+      - splitter.offsetHeight;
+    const maxRequestHeight = Math.max(minRequestHeight, available - minResponseHeight);
+    section.style.flexBasis = `${Math.min(Math.max(height, minRequestHeight), maxRequestHeight)}px`;
+  };
+
+  splitter.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    startY = event.clientY;
+    startHeight = section.getBoundingClientRect().height;
+    splitter.setPointerCapture(event.pointerId);
+    splitter.classList.add('dragging');
+    event.preventDefault();
+  });
+  splitter.addEventListener('pointermove', (event) => {
+    if (!splitter.hasPointerCapture(event.pointerId)) return;
+    resize(startHeight + event.clientY - startY);
+  });
+  const stopDragging = (event) => {
+    if (!splitter.hasPointerCapture(event.pointerId)) return;
+    splitter.releasePointerCapture(event.pointerId);
+    splitter.classList.remove('dragging');
+  };
+  splitter.addEventListener('pointerup', stopDragging);
+  splitter.addEventListener('pointercancel', stopDragging);
+  window.addEventListener('resize', () => {
+    if (section.style.flexBasis) resize(section.getBoundingClientRect().height);
+  });
 }
 
 async function importWorkspace(file) {
@@ -688,6 +766,17 @@ function bindEvents() {
     }
   });
 
+  $('compact-body-button').addEventListener('click', () => {
+    try {
+      request.body.raw = JSON.stringify(JSON.parse(request.body.raw));
+      $('body-input').value = request.body.raw;
+      markDirty();
+      toast('报文已压缩为单行');
+    } catch {
+      toast('请求体不是有效的 JSON', 'error');
+    }
+  });
+
   $('environment-select').addEventListener('change', (event) => {
     workspace.activeEnvironmentId = event.target.value;
     selectedEnvironmentId = event.target.value || selectedEnvironmentId;
@@ -731,7 +820,12 @@ function bindEvents() {
 
   $('import-button').addEventListener('click', () => $('import-file-input').click());
   $('import-file-input').addEventListener('change', (event) => importWorkspace(event.target.files?.[0]));
-  $('export-button').addEventListener('click', exportWorkspace);
+  $('export-button').addEventListener('click', openExportDialog);
+  $('export-select-all').addEventListener('change', (event) => {
+    $('export-collections-list').querySelectorAll('input[type="checkbox"]').forEach((checkbox) => { checkbox.checked = event.target.checked; });
+    updateExportSelection();
+  });
+  $('export-form').addEventListener('submit', exportWorkspace);
   $('copy-response-button').addEventListener('click', async () => {
     await copyText(viewer.getCopyText());
     toast(`${viewer.getCopyLabel()}成功`);
@@ -760,5 +854,6 @@ function bindEvents() {
 }
 
 bindEvents();
+bindRequestResponseSplitter();
 renderAll();
 restoreHistoryResult(workspace.history.find((item) => item.id === workspace.lastResults.draft));
